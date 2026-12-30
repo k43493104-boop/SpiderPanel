@@ -17,12 +17,13 @@ HELP="""🏦 ربات اقتصاد
 
 SHOP={1:("تاج طلایی",5000),2:("خانه مجازی",12000),3:("ماشین مجازی",8000),4:("مدال نقره",2000)}
 def init(c):
-    c.executescript("""
-    CREATE TABLE IF NOT EXISTS accounts(uid TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, wallet INTEGER NOT NULL DEFAULT 500 CHECK(wallet>=0), bank INTEGER NOT NULL DEFAULT 0 CHECK(bank>=0), daily INTEGER NOT NULL DEFAULT 0, worked INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS inventory(uid TEXT NOT NULL, item INTEGER NOT NULL, PRIMARY KEY(uid,item));
-    CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, reply TEXT);
-    CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, delta INTEGER NOT NULL, kind TEXT NOT NULL, created INTEGER NOT NULL);
-    """)
+    for statement in (
+        "CREATE TABLE IF NOT EXISTS accounts(uid TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, wallet INTEGER NOT NULL DEFAULT 500 CHECK(wallet>=0), bank INTEGER NOT NULL DEFAULT 0 CHECK(bank>=0), daily INTEGER NOT NULL DEFAULT 0, worked INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS inventory(uid TEXT NOT NULL, item INTEGER NOT NULL, PRIMARY KEY(uid,item))",
+        "CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, reply TEXT)",
+        "CREATE TABLE IF NOT EXISTS ledger(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT NOT NULL, delta INTEGER NOT NULL, kind TEXT NOT NULL, created INTEGER NOT NULL)",
+    ):
+        c.execute(statement)
 def amount(s):
     n=int(s.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩","01234567890123456789")).replace(",","").replace("٬",""))
     if not 0<n<=1000000000: raise ValueError()
